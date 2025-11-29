@@ -1,0 +1,45 @@
+# Development environment overrides
+backend:
+  replicaCount: 1
+  env:
+    APP_ENV: "dev"
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+frontend:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+mcpServer:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+postgresql:
+  persistence:
+    size: 5Gi
+
+ingress:
+  enabled: true
+  hosts:
+    - host: chatops-dev.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+

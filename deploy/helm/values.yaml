@@ -1,0 +1,117 @@
+# Default values for chatops chart
+global:
+  imageRegistry: ""
+  imagePullPolicy: IfNotPresent
+
+# Backend configuration
+backend:
+  enabled: true
+  image:
+    repository: chatops-backend
+    tag: latest
+    pullPolicy: IfNotPresent
+  replicaCount: 2
+  service:
+    type: ClusterIP
+    port: 8000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  env:
+    APP_ENV: "prod"
+    LITELLM_MODEL_NAME: "gpt-4"
+  livenessProbe:
+    httpGet:
+      path: /healthz
+      port: 8000
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  readinessProbe:
+    httpGet:
+      path: /readyz
+      port: 8000
+    initialDelaySeconds: 10
+    periodSeconds: 5
+
+# Frontend configuration
+frontend:
+  enabled: true
+  image:
+    repository: chatops-frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+  replicaCount: 2
+  service:
+    type: ClusterIP
+    port: 80
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+# MCP Server configuration
+mcpServer:
+  enabled: true
+  image:
+    repository: chatops-mcp-server
+    tag: latest
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 8080
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# PostgreSQL configuration
+postgresql:
+  enabled: true
+  auth:
+    postgresPassword: "changeme"
+    database: "chatops"
+  persistence:
+    enabled: true
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# Secrets
+secrets:
+  openaiApiKey: ""
+  authApiKey: ""
+  databasePassword: ""
+
+# ConfigMap
+configMap:
+  databaseUrl: "postgresql://postgres:changeme@chatops-postgresql:5432/chatops"
+  k8sMcpServerUrl: "http://chatops-mcp-server:8080"
+
+# Ingress configuration
+ingress:
+  enabled: false
+  className: "nginx"
+  annotations: {}
+  hosts:
+    - host: chatops.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+

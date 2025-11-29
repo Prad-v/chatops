@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: chatops-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: chatops
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: chatops-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/chatops
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - LITELLM_MODEL_NAME=${LITELLM_MODEL_NAME:-gpt-4}
+      - K8S_MCP_SERVER_URL=http://mcp-server:8080
+      - APP_ENV=dev
+      - AUTH_API_KEY=${AUTH_API_KEY:-dev-api-key}
+    volumes:
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  mcp-server:
+    build:
+      context: ./mcp-k8s-server
+      dockerfile: Dockerfile
+    container_name: chatops-mcp-server
+    ports:
+      - "8080:8080"
+    environment:
+      - MCP_SERVER_PORT=8080
+      - KUBECONFIG_PATH=${KUBECONFIG_PATH:-/root/.kube/config}
+    volumes:
+      - ${KUBECONFIG_PATH:-./kubeconfig}:/root/.kube/config:ro
+    command: python main.py
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: chatops-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+
