@@ -4,6 +4,10 @@
 
 The ChatOps Service Account Manager is a production-grade SRE Assistant application for managing Kubernetes service accounts and RBAC policies with AI-powered workflows.
 
+**For detailed ADK architecture and code flow documentation, see:**
+- [ADK Architecture Documentation](./adk-architecture.md) - Multi-agent system architecture
+- [ADK Code Flow Documentation](./adk-code-flow.md) - Detailed code flow diagrams
+
 ## System Architecture
 
 ```

@@ -13,6 +13,86 @@ import {
 import SendIcon from '@mui/icons-material/Send';
 import { useChatMessage } from '../hooks/useServiceAccounts';
 
+/**
+ * Parse message content and extract YAML code blocks for proper formatting
+ */
+function parseMessageContent(content: string): React.ReactNode[] {
+  const parts: React.ReactNode[] = [];
+  const codeBlockRegex = /```(\w+)?\n([\s\S]*?)```/g;
+  let lastIndex = 0;
+  let match;
+
+  // First, find all code blocks (including yaml)
+  const blocks: Array<{ start: number; end: number; lang: string; content: string }> = [];
+  
+  while ((match = codeBlockRegex.exec(content)) !== null) {
+    blocks.push({
+      start: match.index,
+      end: match.index + match[0].length,
+      lang: match[1] || 'text',
+      content: match[2],
+    });
+  }
+
+  // Process content with code blocks
+  if (blocks.length === 0) {
+    // No code blocks, return plain text
+    return [<Typography key="text" variant="body2" component="span" sx={{ whiteSpace: 'pre-wrap' }}>{content}</Typography>];
+  }
+
+  blocks.forEach((block, idx) => {
+    // Add text before block
+    if (block.start > lastIndex) {
+      const textContent = content.substring(lastIndex, block.start);
+      if (textContent.trim()) {
+        parts.push(
+          <Typography key={`text-${idx}`} variant="body2" component="span" sx={{ whiteSpace: 'pre-wrap' }}>
+            {textContent}
+          </Typography>
+        );
+      }
+    }
+
+    // Add code block
+    parts.push(
+      <Box
+        key={`code-${idx}`}
+        component="pre"
+        sx={{
+          bgcolor: 'grey.900',
+          color: 'grey.100',
+          p: 1.5,
+          borderRadius: 1,
+          overflow: 'auto',
+          fontSize: '0.875rem',
+          fontFamily: 'monospace',
+          my: 1,
+          border: '1px solid',
+          borderColor: 'grey.700',
+        }}
+      >
+        <code style={{ whiteSpace: 'pre', display: 'block' }}>{block.content}</code>
+      </Box>
+    );
+
+    lastIndex = block.end;
+  });
+
+  // Add remaining text after last block
+  if (lastIndex < content.length) {
+    const textContent = content.substring(lastIndex);
+    if (textContent.trim()) {
+      parts.push(
+        <Typography key="text-end" variant="body2" component="span" sx={{ whiteSpace: 'pre-wrap' }}>
+          {textContent}
+        </Typography>
+      );
+    }
+  }
+
+  return parts.length > 0 ? parts : [<Typography key="empty" variant="body2">{content}</Typography>];
+}
+
 interface Message {
   role: 'user' | 'assistant';
   content: string;
@@ -91,7 +171,9 @@ export default function ChatPanel({ requestId, onMessageReceived }: ChatPanelPro
                   maxWidth: '70%',
                 }}
               >
-                <Typography variant="body2">{msg.content}</Typography>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+                  {parseMessageContent(msg.content)}
+                </Box>
               </Paper>
             </ListItem>
           ))}

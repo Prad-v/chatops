@@ -9,11 +9,14 @@ import {
   AppBar,
   Toolbar,
   Container,
+  IconButton,
 } from '@mui/material';
+import BugReportIcon from '@mui/icons-material/BugReport';
 import { useNavigate } from 'react-router-dom';
 import ChatPanel from '../components/ChatPanel';
 import ManifestViewer from '../components/ManifestViewer';
 import RequestDetail from '../components/RequestDetail';
+import ADKDebugPanel from '../components/ADKDebugPanel';
 import { useServiceAccount, useCreateServiceAccount } from '../hooks/useServiceAccounts';
 import type { ManifestResponse } from '../types/api';
 
@@ -21,6 +24,7 @@ export default function ChatPage() {
   const navigate = useNavigate();
   const [requestId, setRequestId] = useState<number | null>(null);
   const [manifests] = useState<ManifestResponse | null>(null);
+  const [debugOpen, setDebugOpen] = useState(false);
   const { data: request } = useServiceAccount(requestId || 0);
   const createMutation = useCreateServiceAccount();
 
@@ -61,6 +65,14 @@ export default function ChatPage() {
           <Button color="inherit" onClick={() => navigate('/config')}>
             Config
           </Button>
+          <IconButton
+            color="inherit"
+            onClick={() => setDebugOpen(true)}
+            sx={{ ml: 1 }}
+            title="Open ADK Debug Interface"
+          >
+            <BugReportIcon />
+          </IconButton>
         </Toolbar>
       </AppBar>
 
@@ -106,6 +118,13 @@ export default function ChatPage() {
           </Grid>
         )}
       </Container>
+
+      {/* ADK Debug Panel */}
+      <ADKDebugPanel
+        open={debugOpen}
+        onClose={() => setDebugOpen(false)}
+        requestId={requestId}
+      />
     </Box>
   );
 }

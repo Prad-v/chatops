@@ -16,6 +16,7 @@ from app.schemas.service_account import (
 )
 from app.models.service_account_request import ServiceAccountRequest
 from app.models.generated_manifest import GeneratedManifest
+from app.models.user import User
 from app.services.workflow_service import WorkflowService
 from app.services.audit_service import AuditService
 
@@ -29,6 +30,27 @@ async def create_request(
     api_key: str = Depends(verify_api_key),
 ):
     """Create a new service account request."""
+    # Ensure user exists, create if not
+    user = db.query(User).filter(User.id == request_data.requester_id).first()
+    if not user:
+        # Create a default user if it doesn't exist
+        user = User(
+            id=request_data.requester_id,
+            name=f"user_{request_data.requester_id}",
+            email=f"user_{request_data.requester_id}@example.com",
+        )
+        db.add(user)
+        db.flush()  # Flush to get the user ID without committing
+    
+    # Verify cluster exists
+    from app.models.cluster_config import ClusterConfig
+    cluster = db.query(ClusterConfig).filter(ClusterConfig.id == request_data.cluster_id).first()
+    if not cluster:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Cluster {request_data.cluster_id} not found",
+        )
+    
     # Create request
     request = ServiceAccountRequest(**request_data.dict())
     db.add(request)

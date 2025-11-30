@@ -17,7 +17,7 @@ import {
   Alert,
 } from '@mui/material';
 import { apiClient } from '../services/apiClient';
-import type { PolicyRule, ClusterConfig, LLMConfigFull, ModelInfo, ListModelsRequest, ListModelsResponse } from '../types/api';
+import type { PolicyRule, ClusterConfig, LLMConfig, LLMConfigFull, ModelInfo, ListModelsRequest, ListModelsResponse } from '../types/api';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -60,12 +60,24 @@ export default function ConfigPage() {
 
   const loadLLMConfigs = async () => {
     try {
-      const configs = await apiClient.get<LLMConfigFull[]>('/api/llm-configs');
-      setLlmConfigs(configs);
-      // Load active config if exists
+      const configs = await apiClient.get<LLMConfig[]>('/api/llm-configs');
+      // Convert to LLMConfigFull format (api_key will be undefined for list view)
+      const configsWithKey = configs.map(c => ({
+        ...c,
+        api_key: undefined as string | undefined,
+      }));
+      setLlmConfigs(configsWithKey as LLMConfigFull[]);
+      // Load active config if exists - fetch full details if needed
       const activeConfig = configs.find(c => c.is_active);
       if (activeConfig) {
-        setLlmForm(activeConfig);
+        // Fetch full config with API key for editing
+        try {
+          const fullConfig = await apiClient.get<LLMConfigFull>(`/api/llm-configs/${activeConfig.id}`);
+          setLlmForm(fullConfig);
+        } catch (error) {
+          // If fetching full config fails, use the basic config
+          setLlmForm({ ...activeConfig, api_key: undefined });
+        }
       }
     } catch (error) {
       console.error('Error loading LLM configs:', error);
@@ -297,12 +309,21 @@ export default function ConfigPage() {
                         {config.is_active && <strong> (Active)</strong>}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        API Key: {config.api_key.substring(0, 8)}...
+                        API Key: {config.api_key ? `${config.api_key.substring(0, 8)}...` : 'Not set'}
                       </Typography>
                     </Box>
                     <Button
                       size="small"
-                      onClick={() => setLlmForm(config)}
+                      onClick={async () => {
+                        // Fetch full config with API key for editing
+                        try {
+                          const fullConfig = await apiClient.get<LLMConfigFull>(`/api/llm-configs/${config.id}`);
+                          setLlmForm(fullConfig);
+                        } catch (error) {
+                          console.error('Error loading config details:', error);
+                          setMessage({ type: 'error', text: 'Failed to load config details' });
+                        }
+                      }}
                     >
                       Edit
                     </Button>

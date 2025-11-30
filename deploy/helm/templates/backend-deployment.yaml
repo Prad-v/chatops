@@ -33,6 +33,10 @@ spec:
               key: databaseUrl
         - name: K8S_MCP_SERVER_URL
           value: "http://{{ include "chatops.fullname" . }}-mcp-server:8080"
+        - name: BACKEND_A2A_BASE_URL
+          value: "http://{{ include "chatops.fullname" . }}-backend:8000"
+        - name: MCP_A2A_BASE_URL
+          value: "http://{{ include "chatops.fullname" . }}-mcp-server:8080"
         - name: OPENAI_API_KEY
           valueFrom:
             secretKeyRef:

@@ -7,4 +7,5 @@ metadata:
 data:
   databaseUrl: "postgresql://postgres:postgres@{{ include "chatops.fullname" . }}-postgresql:5432/{{ .Values.postgresql.auth.database }}"
   k8sMcpServerUrl: {{ .Values.configMap.k8sMcpServerUrl | quote }}
+  apiKey: {{ .Values.secrets.authApiKey | quote }}
 

@@ -50,12 +50,23 @@ async def readiness_check(db: Session = Depends(get_db)):
 
 
 # Include routers
-from app.routes import service_accounts, audit, policies, clusters, llm_config
+from app.routes import service_accounts, audit, policies, clusters, llm_config, debug, adk_web
 app.include_router(service_accounts.router, prefix="/api", tags=["service-accounts"])
 app.include_router(audit.router, prefix="/api", tags=["audit"])
 app.include_router(policies.router, prefix="/api", tags=["policies"])
 app.include_router(clusters.router, prefix="/api", tags=["clusters"])
 app.include_router(llm_config.router, prefix="/api", tags=["llm-config"])
+app.include_router(debug.router, prefix="/api", tags=["debug"])
+app.include_router(adk_web.router, prefix="/api", tags=["adk-web"])
+
+# Include A2A agent servers
+from app.agents.a2a_servers import conversation_agent_server, rbac_agent_server, policy_agent_server
+
+# Include A2A agent server routers
+# Agents are initialized lazily via Depends(get_db) on each request
+app.include_router(conversation_agent_server.app.router, prefix="/a2a/conversation_agent", tags=["a2a"])
+app.include_router(rbac_agent_server.app.router, prefix="/a2a/rbac_agent", tags=["a2a"])
+app.include_router(policy_agent_server.app.router, prefix="/a2a/policy_agent", tags=["a2a"])
 
 
 if __name__ == "__main__":

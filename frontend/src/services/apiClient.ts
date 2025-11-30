@@ -1,8 +1,38 @@
 /** API client with typed Axios wrapper. */
 import axios, { AxiosInstance, AxiosError } from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
-const API_KEY = import.meta.env.VITE_API_KEY || 'dev-api-key';
+// Get runtime config from window object (injected by config.js)
+declare global {
+  interface Window {
+    APP_CONFIG?: {
+      API_BASE_URL?: string;
+      API_KEY?: string;
+    };
+  }
+}
+
+const getConfig = () => {
+  // Try runtime config first (from config.js)
+  if (window.APP_CONFIG) {
+    // Use relative URL if API_BASE_URL is empty (nginx will proxy)
+    const apiBaseUrl = window.APP_CONFIG.API_BASE_URL || '';
+    return {
+      apiBaseUrl: apiBaseUrl || '', // Empty string means use relative URLs
+      apiKey: window.APP_CONFIG.API_KEY || 'test-api-key',
+    };
+  }
+  // Fallback to build-time env vars
+  const envApiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+  return {
+    apiBaseUrl: envApiBaseUrl || '', // Empty string means use relative URLs
+    apiKey: import.meta.env.VITE_API_KEY || 'test-api-key',
+  };
+};
+
+const config = getConfig();
+// Use relative URL if base URL is empty (nginx will proxy /api to backend)
+const API_BASE_URL = config.apiBaseUrl || '';
+const API_KEY = config.apiKey;
 
 class ApiClient {
   private client: AxiosInstance;

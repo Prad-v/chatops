@@ -1,0 +1,34 @@
+{
+  "capabilities": {
+    "text_input": true,
+    "yaml_output": true,
+    "structured_output": true
+  },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["text/yaml", "application/json"],
+  "description": "An agent specialized in generating Kubernetes RBAC manifests including ServiceAccounts, Roles, ClusterRoles, RoleBindings, and ClusterRoleBindings. It ensures all generated YAML follows Kubernetes best practices and validates syntax.",
+  "name": "rbac_agent",
+  "skills": [
+    {
+      "id": "manifest_generation",
+      "name": "Manifest Generation",
+      "description": "Generates complete Kubernetes RBAC manifest sets (ServiceAccount, Role/RoleBinding or ClusterRole/ClusterRoleBinding)",
+      "tags": ["kubernetes", "rbac", "yaml", "manifests"]
+    },
+    {
+      "id": "yaml_validation",
+      "name": "YAML Validation",
+      "description": "Validates generated YAML syntax and structure for Kubernetes compatibility",
+      "tags": ["validation", "yaml", "kubernetes"]
+    },
+    {
+      "id": "best_practices",
+      "name": "Best Practices Enforcement",
+      "description": "Applies Kubernetes RBAC best practices including least privilege and proper resource scoping",
+      "tags": ["best-practices", "security", "rbac"]
+    }
+  ],
+  "url": "http://localhost:8000/a2a/rbac_agent",
+  "version": "1.0.0"
+}
+

@@ -1,0 +1,34 @@
+{
+  "capabilities": {
+    "text_input": true,
+    "text_output": true,
+    "structured_output": true
+  },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain", "application/json"],
+  "description": "An agent specialized in collecting requirements and asking structured questions about Kubernetes service account needs. It helps gather information about namespaces, permissions, owners, and other details required for secure RBAC generation.",
+  "name": "conversation_agent",
+  "skills": [
+    {
+      "id": "requirement_collection",
+      "name": "Requirement Collection",
+      "description": "Collects and clarifies requirements for Kubernetes service account creation through structured questioning",
+      "tags": ["conversation", "requirements", "kubernetes", "rbac"]
+    },
+    {
+      "id": "permission_extraction",
+      "name": "Permission Extraction",
+      "description": "Extracts permission requirements from natural language conversations",
+      "tags": ["permissions", "extraction", "nlp"]
+    },
+    {
+      "id": "confirmation_summary",
+      "name": "Confirmation Summary",
+      "description": "Generates clear summaries of service account requests for user confirmation",
+      "tags": ["summary", "confirmation", "documentation"]
+    }
+  ],
+  "url": "http://localhost:8000/a2a/conversation_agent",
+  "version": "1.0.0"
+}
+

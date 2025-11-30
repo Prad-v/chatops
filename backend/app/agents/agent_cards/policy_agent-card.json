@@ -1,0 +1,34 @@
+{
+  "capabilities": {
+    "text_input": true,
+    "structured_output": true,
+    "policy_enforcement": true
+  },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["application/json"],
+  "description": "An agent specialized in enforcing policy rules and validating least-privilege principles for Kubernetes RBAC requests. It checks permissions against policy rules, blocks or warns based on enforcement mode, and adjusts permissions to comply with security policies.",
+  "name": "policy_agent",
+  "skills": [
+    {
+      "id": "policy_enforcement",
+      "name": "Policy Enforcement",
+      "description": "Enforces organizational policy rules on requested Kubernetes permissions",
+      "tags": ["policy", "enforcement", "security", "compliance"]
+    },
+    {
+      "id": "least_privilege_validation",
+      "name": "Least Privilege Validation",
+      "description": "Validates that requested permissions follow least-privilege principles and flags potential security issues",
+      "tags": ["least-privilege", "security", "validation"]
+    },
+    {
+      "id": "permission_adjustment",
+      "name": "Permission Adjustment",
+      "description": "Adjusts permissions based on policy rules while maintaining functionality",
+      "tags": ["permissions", "adjustment", "policy"]
+    }
+  ],
+  "url": "http://localhost:8000/a2a/policy_agent",
+  "version": "1.0.0"
+}
+

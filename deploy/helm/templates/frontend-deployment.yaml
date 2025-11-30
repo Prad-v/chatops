@@ -25,6 +25,14 @@ spec:
         - name: http
           containerPort: 80
           protocol: TCP
+        volumeMounts:
+        - name: frontend-config
+          mountPath: /usr/share/nginx/html/config.js
+          subPath: config.js
         resources:
           {{- toYaml .Values.frontend.resources | nindent 10 }}
+      volumes:
+      - name: frontend-config
+        configMap:
+          name: {{ include "chatops.fullname" . }}-frontend-config
 

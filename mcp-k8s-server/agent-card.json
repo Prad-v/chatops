@@ -1,0 +1,41 @@
+{
+  "capabilities": {
+    "kubernetes_operations": true,
+    "namespace_management": true,
+    "resource_listing": true,
+    "manifest_operations": true
+  },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["application/json"],
+  "description": "An agent specialized in Kubernetes cluster operations via MCP (Model Context Protocol). It provides tools for listing namespaces, listing resources, performing dry-run manifest validation, and applying manifests to Kubernetes clusters.",
+  "name": "mcp_agent",
+  "skills": [
+    {
+      "id": "namespace_listing",
+      "name": "Namespace Listing",
+      "description": "Lists all namespaces in a Kubernetes cluster",
+      "tags": ["kubernetes", "namespaces", "listing"]
+    },
+    {
+      "id": "resource_listing",
+      "name": "Resource Listing",
+      "description": "Lists resources of a specific kind in a namespace (pods, deployments, services, etc.)",
+      "tags": ["kubernetes", "resources", "listing"]
+    },
+    {
+      "id": "dry_run_validation",
+      "name": "Dry-Run Validation",
+      "description": "Performs dry-run validation of Kubernetes manifests without applying them",
+      "tags": ["kubernetes", "validation", "dry-run", "manifests"]
+    },
+    {
+      "id": "manifest_application",
+      "name": "Manifest Application",
+      "description": "Applies Kubernetes manifests to clusters (privileged operation)",
+      "tags": ["kubernetes", "apply", "manifests", "deployment"]
+    }
+  ],
+  "url": "http://localhost:8080/a2a/mcp_agent",
+  "version": "1.0.0"
+}
+
